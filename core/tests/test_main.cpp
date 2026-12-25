@@ -15,14 +15,19 @@ struct TestCase {
 } // namespace
 
 int main() {
+  // XBOOM_TESTS_LINUX selects the Linux-only suite (BlueZ RFCOMM transport);
+  // otherwise the portable core suites run.
   const TestCase tests[] = {
+#ifdef XBOOM_TESTS_LINUX
+      {"rfcomm", &xboom::test::rfcomm_tests},
+#else
       {"types", &xboom::test::type_tests},
       {"frame", &xboom::test::frame_tests},
       {"atlas", &xboom::test::atlas_tests},
       {"classify", &xboom::test::classify_tests},
       {"session", &xboom::test::session_tests},
       {"runner", &xboom::test::runner_tests},
-      {"rfcomm", &xboom::test::rfcomm_tests},
+#endif
   };
 
   int failures = 0;

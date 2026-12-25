@@ -47,10 +47,11 @@ enable_testing()
 set(_warn -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor)
 
 # --- ccxxVersion: same target names and test name as the original ---
-add_executable(xboom_linux_example core/examples/linux_connect.cpp)
+add_executable(xboom_linux_example linux/examples/linux_connect.cpp)
 target_link_libraries(xboom_linux_example PRIVATE xboom_core xboom_platform_linux)
 target_compile_options(xboom_linux_example PRIVATE ${_warn})
 
+# Portable core suites: link only xboom_core (no operating-system dependency).
 add_executable(xboom_tests
   core/tests/test_main.cpp
   core/tests/test_frame.cpp
@@ -58,13 +59,21 @@ add_executable(xboom_tests
   core/tests/test_classify.cpp
   core/tests/test_session.cpp
   core/tests/test_runner.cpp
-  core/tests/test_types.cpp
-  core/tests/test_rfcomm.cpp)
-target_link_libraries(xboom_tests PRIVATE xboom_core xboom_platform_linux Threads::Threads)
+  core/tests/test_types.cpp)
+target_link_libraries(xboom_tests PRIVATE xboom_core Threads::Threads)
 target_include_directories(xboom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/core/tests)
-target_compile_definitions(xboom_tests PRIVATE XBOOM_HAVE_PLATFORM_LINUX=1)
 target_compile_options(xboom_tests PRIVATE ${_warn})
 add_test(NAME xboom_tests COMMAND xboom_tests)
+
+# Linux-only suite: the BlueZ RFCOMM transport (src-linux-lg-speaker-control).
+add_executable(xboom_linux_tests
+  core/tests/test_main.cpp
+  linux/tests/test_rfcomm.cpp)
+target_link_libraries(xboom_linux_tests PRIVATE xboom_core xboom_platform_linux Threads::Threads)
+target_include_directories(xboom_linux_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/core/tests)
+target_compile_definitions(xboom_linux_tests PRIVATE XBOOM_HAVE_PLATFORM_LINUX=1 XBOOM_TESTS_LINUX=1)
+target_compile_options(xboom_linux_tests PRIVATE ${_warn})
+add_test(NAME xboom_linux_tests COMMAND xboom_linux_tests)
 
 # --- Python suite of the GTK app (was `python3 -m unittest discover -s tests` in the original) ---
 # The frozen Python prototype and its 180 tests were removed.

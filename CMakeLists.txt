@@ -1,8 +1,8 @@
-# test_ReapjLgSpeaker: builds the C++ core + GTK native facade and registers ALL the tests of the original.
-# The program lives in a SIBLING repository (src_ReapjLgSpeaker); the documentation in doc_ReapjLgSpeaker.
+# test-lg-speaker-control: builds the C++ core + GTK native facade and registers ALL the tests of the original.
+# The program lives in a SIBLING repository (src-lg-speaker-control); the documentation in doc-lg-speaker-control.
 # Nothing is nested; override the paths with the cache variables below.
 #
-#   cmake -S test_ReapjLgSpeaker -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
+#   cmake -S test-lg-speaker-control -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
 #
 # Original tests: C++ `xboom_tests` (ctest of ccxxVersion), Python unittest suites of prototype/ (180) and of
 # gtkVersion/ (84). The Python suites were not ctest tests in the original; here each is one ctest test.
@@ -10,19 +10,19 @@
 cmake_minimum_required(VERSION 3.20)
 project(reapj_lg_speaker_tests VERSION 1.0.0 LANGUAGES CXX)
 
-set(RLS_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_ReapjLgSpeaker" CACHE PATH
-    "Path of the ReapjLgSpeaker program repository (src_ReapjLgSpeaker)")
-set(RLS_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_ReapjLgSpeaker" CACHE PATH
-    "Path of the ReapjLgSpeaker documentation repository (doc_ReapjLgSpeaker); informational only")
+set(RLS_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src-lg-speaker-control" CACHE PATH
+    "Path of the ReapjLgSpeaker program repository (src-lg-speaker-control)")
+set(RLS_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc-lg-speaker-control" CACHE PATH
+    "Path of the ReapjLgSpeaker documentation repository (doc-lg-speaker-control); informational only")
 get_filename_component(RLS_SRC_DIR "${RLS_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(RLS_DOC_DIR "${RLS_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 if(NOT EXISTS "${RLS_SRC_DIR}/ccxxVersion/CMakeLists.txt" OR NOT EXISTS "${RLS_SRC_DIR}/gtkVersion/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_ReapjLgSpeaker: the program (src_ReapjLgSpeaker) was not found at '${RLS_SRC_DIR}'.\n"
-    "Clone/place src_ReapjLgSpeaker next to test_ReapjLgSpeaker, or pass -DRLS_SRC_DIR=/path/to/src_ReapjLgSpeaker.")
+    "test-lg-speaker-control: the program (src-lg-speaker-control) was not found at '${RLS_SRC_DIR}'.\n"
+    "Clone/place src-lg-speaker-control next to test-lg-speaker-control, or pass -DRLS_SRC_DIR=/path/to/src-lg-speaker-control.")
 endif()
 if(NOT EXISTS "${RLS_DOC_DIR}/AGENTS.md")
-  message(STATUS "test_ReapjLgSpeaker: doc_ReapjLgSpeaker not found at '${RLS_DOC_DIR}' (no test needs it).")
+  message(STATUS "test-lg-speaker-control: doc-lg-speaker-control not found at '${RLS_DOC_DIR}' (no test needs it).")
 endif()
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)

@@ -64,6 +64,8 @@ void classify_tests();
 void session_tests();
 void runner_tests();
 void type_tests();
+void command_tests();
+void device_tests();
 void rfcomm_tests();
 
 } // namespace xboom::test

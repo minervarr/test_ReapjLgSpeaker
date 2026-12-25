@@ -27,6 +27,8 @@ int main() {
       {"classify", &xboom::test::classify_tests},
       {"session", &xboom::test::session_tests},
       {"runner", &xboom::test::runner_tests},
+      {"commands", &xboom::test::command_tests},
+      {"devices", &xboom::test::device_tests},
 #endif
   };
 

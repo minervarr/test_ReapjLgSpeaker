@@ -35,6 +35,9 @@ class AbiTests(unittest.TestCase):
         sizes = {
             "state": (ffi.State, self.lib.xb_sizeof_state),
             "event": (ffi.Event, self.lib.xb_sizeof_event),
+            "device": (ffi.DeviceRecord, self.lib.xb_sizeof_device),
+            "action": (ffi.Action, self.lib.xb_sizeof_action),
+            "setting_def": (ffi.SettingDef, self.lib.xb_sizeof_setting_def),
             "command_info": (ffi.CommandInfo, self.lib.xb_sizeof_command_info),
             "inbound_info": (ffi.InboundInfo, self.lib.xb_sizeof_inbound_info),
             "classification": (ffi.Classification,

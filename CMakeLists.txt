@@ -59,7 +59,9 @@ add_executable(xboom_tests
   core/tests/test_classify.cpp
   core/tests/test_session.cpp
   core/tests/test_runner.cpp
-  core/tests/test_types.cpp)
+  core/tests/test_types.cpp
+  core/tests/test_commands.cpp
+  core/tests/test_devices.cpp)
 target_link_libraries(xboom_tests PRIVATE xboom_core Threads::Threads)
 target_include_directories(xboom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/core/tests)
 target_compile_options(xboom_tests PRIVATE ${_warn})

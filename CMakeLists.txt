@@ -1,11 +1,13 @@
-# test-lg-speaker-control: builds the C++ core + GTK native facade and registers ALL the tests of the original.
-# The program lives in a SIBLING repository (src-lg-speaker-control); the documentation in doc-lg-speaker-control.
-# Nothing is nested; override the paths with the cache variables below.
+# test-lg-speaker-control: every test and example of lg-speaker-control (not a product).
+#   - core/tests      portable C++ suites of src-lg-speaker-control (frame, atlas, classify, session, runner, types, commands, devices)
+#   - linux/tests     BlueZ RFCOMM suite of src-linux-lg-speaker-control
+#   - examples/       linux_connect.cpp, plus the two Python prototypes (prototype-python, gtk-python), each with its tests
+# The programs live in SIBLING repositories (src-lg-speaker-control, src-linux-lg-speaker-control); the documentation in
+# doc-lg-speaker-control. Override the paths with the cache variables below.
 #
 #   cmake -S test-lg-speaker-control -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
 #
-# Original tests: C++ `xboom_tests` (ctest of ccxxVersion), Python unittest suite of the GTK app (84; the prototype suite was removed). The Python suites were not ctest tests in the original; here each is one ctest test.
-# The GTK suite needs PyGObject for its UI tests (they skip themselves without it) and BlueZ headers to build.
+# The GTK example needs PyGObject for its UI tests (they skip themselves without it) and BlueZ headers to build.
 cmake_minimum_required(VERSION 3.20)
 project(reapj_lg_speaker_tests VERSION 1.0.0 LANGUAGES CXX)
 
@@ -47,7 +49,7 @@ enable_testing()
 set(_warn -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor)
 
 # --- ccxxVersion: same target names and test name as the original ---
-add_executable(xboom_linux_example linux/examples/linux_connect.cpp)
+add_executable(xboom_linux_example examples/linux_connect.cpp)
 target_link_libraries(xboom_linux_example PRIVATE xboom_core xboom_platform_linux)
 target_compile_options(xboom_linux_example PRIVATE ${_warn})
 
@@ -77,17 +79,24 @@ target_compile_definitions(xboom_linux_tests PRIVATE XBOOM_HAVE_PLATFORM_LINUX=1
 target_compile_options(xboom_linux_tests PRIVATE ${_warn})
 add_test(NAME xboom_linux_tests COMMAND xboom_linux_tests)
 
-# --- Python suite of the GTK app (was `python3 -m unittest discover -s tests` in the original) ---
-# The frozen Python prototype and its 180 tests were removed.
-# linux: the profile selects the developer surfaces like the original (debug|release presets);
-# XB_FFI_LIB points at the library built here.
+# --- Python examples (prototypes, not products) ---
+# examples/prototype-python: the original stdlib-only prototype (180 tests). Its tests read
+# evidence/*.btsnoop relative to the working directory.
+add_test(NAME py_prototype_unittest
+         COMMAND ${Python3_EXECUTABLE} -B -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/examples/prototype-python/tests
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/examples/prototype-python)
+set_tests_properties(py_prototype_unittest PROPERTIES
+  ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/examples/prototype-python;PYTHONDONTWRITEBYTECODE=1")
+
+# examples/gtk-python: the GTK front end over the C ABI (84 tests). The profile selects the developer
+# surfaces (debug|release); XB_FFI_LIB points at the library built from src-linux-lg-speaker-control.
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
   set(_xb_profile release)
 else()
   set(_xb_profile debug)
 endif()
 add_test(NAME py_gtk_unittest
-         COMMAND ${Python3_EXECUTABLE} -B -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/linux/tests
-         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/linux)
+         COMMAND ${Python3_EXECUTABLE} -B -m unittest discover -s ${CMAKE_CURRENT_SOURCE_DIR}/examples/gtk-python/tests
+         WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/examples/gtk-python)
 set_tests_properties(py_gtk_unittest PROPERTIES
-  ENVIRONMENT "PYTHONPATH=${RLS_LINUX_DIR};PYTHONDONTWRITEBYTECODE=1;XB_PROFILE=${_xb_profile};XB_FFI_LIB=$<TARGET_FILE:xboom_ffi>")
+  ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/examples/gtk-python;PYTHONDONTWRITEBYTECODE=1;XB_PROFILE=${_xb_profile};XB_FFI_LIB=$<TARGET_FILE:xboom_ffi>")

@@ -40,6 +40,7 @@ find_package(Threads REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
 # gtkVersion builds xboom_ffi and pulls ccxxVersion (xboom_core, xboom_platform_linux) as a subdirectory.
+set(XBOOM_BUILD_FFI ON CACHE BOOL "" FORCE)
 add_subdirectory("${RLS_LINUX_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/linux")
 if(NOT TARGET xboom_platform_linux)
   message(FATAL_ERROR "BlueZ headers (bluetooth/rfcomm.h) are required")

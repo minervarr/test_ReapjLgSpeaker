@@ -49,7 +49,7 @@ class AboutPage(Adw.PreferencesPage):
                       str(ffi.get_lib().xb_ffi_version()))
             self._row(native, "Atlas rows", str(len(protocol.read_atlas())))
             self._row(native, "Protocol core",
-                      "core (src-lg-speaker-control): frame codec, atlas, classifier, session "
+                      "core (src_LgSpeakerControl): frame codec, atlas, classifier, session "
                       "and BlueZ RFCOMM")
             self._row(native, "Build profile", active.name)
             self.native_group = native

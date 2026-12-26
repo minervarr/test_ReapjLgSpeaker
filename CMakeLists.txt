@@ -1,9 +1,9 @@
 # test_LgSpeakerControl: every test and example of lg-speaker-control (not a product).
 #   - core/tests      portable C++ suites of src_LgSpeakerControl (frame, atlas, classify, session, runner, types, commands, devices)
-#   - linux/tests     BlueZ RFCOMM suite of src_linux_LgSpeakerControl
+#   - linux/          the Linux transport (BlueZ RFCOMM, rfcomm/), the C ABI shim (native/) and its suite (tests/);
+#                     this code used to be the repo src_linux_LgSpeakerControl, which no longer exists as a product
 #   - examples/       linux_connect.cpp, plus the two Python prototypes (prototype-python, gtk-python), each with its tests
-# The programs live in SIBLING repositories (src_LgSpeakerControl, src_linux_LgSpeakerControl); the documentation in
-# doc_LgSpeakerControl. Override the paths with the cache variables below.
+# The driver lives in the SIBLING repository src_LgSpeakerControl; the documentation in doc_LgSpeakerControl. Override the paths with the cache variables below.
 #
 #   cmake -S test_LgSpeakerControl -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
 #
@@ -13,17 +13,14 @@ project(reapj_lg_speaker_tests VERSION 1.0.0 LANGUAGES CXX)
 
 set(RLS_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_LgSpeakerControl" CACHE PATH
     "Path of the ReapjLgSpeaker program repository (src_LgSpeakerControl)")
-set(RLS_LINUX_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../src_linux_LgSpeakerControl" CACHE PATH
-    "Path of the GTK application repository (src_linux_LgSpeakerControl, with its core submodule checked out)")
-get_filename_component(RLS_LINUX_DIR "${RLS_LINUX_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 set(RLS_DOC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../doc_LgSpeakerControl" CACHE PATH
     "Path of the ReapjLgSpeaker documentation repository (doc_LgSpeakerControl); informational only")
 get_filename_component(RLS_SRC_DIR "${RLS_SRC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
 get_filename_component(RLS_DOC_DIR "${RLS_DOC_DIR}" ABSOLUTE BASE_DIR "${CMAKE_BINARY_DIR}")
-if(NOT EXISTS "${RLS_SRC_DIR}/CMakeLists.txt" OR NOT EXISTS "${RLS_LINUX_DIR}/CMakeLists.txt" OR NOT EXISTS "${RLS_LINUX_DIR}/core/CMakeLists.txt")
+if(NOT EXISTS "${RLS_SRC_DIR}/CMakeLists.txt")
   message(FATAL_ERROR
-    "test_LgSpeakerControl: src_LgSpeakerControl ('${RLS_SRC_DIR}') or src_linux_LgSpeakerControl ('${RLS_LINUX_DIR}', with its core submodule) was not found.\n"
-    "Place them next to test_LgSpeakerControl, or pass -DRLS_SRC_DIR=... -DRLS_LINUX_DIR=....")
+    "test_LgSpeakerControl: src_LgSpeakerControl ('${RLS_SRC_DIR}') was not found.\n"
+    "Place it next to test_LgSpeakerControl, or pass -DRLS_SRC_DIR=....")
 endif()
 if(NOT EXISTS "${RLS_DOC_DIR}/AGENTS.md")
   message(STATUS "test_LgSpeakerControl: doc_LgSpeakerControl not found at '${RLS_DOC_DIR}' (no test needs it).")
@@ -39,9 +36,12 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(Threads REQUIRED)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 
-# gtkVersion builds xboom_ffi and pulls ccxxVersion (xboom_core, xboom_platform_linux) as a subdirectory.
+# The essential driver (xboom_core, xboom_c), built standalone from its own CMakeLists.txt.
+add_subdirectory("${RLS_SRC_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/src")
+# The Linux transport (BlueZ RFCOMM) and libxboom_ffi.so live here, in linux/ (they used to be the repo
+# src_linux_LgSpeakerControl; see doc_LgSpeakerControl for the recipe to connect the driver to Linux).
 set(XBOOM_BUILD_FFI ON CACHE BOOL "" FORCE)
-add_subdirectory("${RLS_LINUX_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/linux")
+add_subdirectory(linux)
 if(NOT TARGET xboom_platform_linux)
   message(FATAL_ERROR "BlueZ headers (bluetooth/rfcomm.h) are required")
 endif()
@@ -70,7 +70,7 @@ target_include_directories(xboom_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/core/
 target_compile_options(xboom_tests PRIVATE ${_warn})
 add_test(NAME xboom_tests COMMAND xboom_tests)
 
-# Linux-only suite: the BlueZ RFCOMM transport (src_linux_LgSpeakerControl).
+# Linux-only suite: the BlueZ RFCOMM transport (linux/rfcomm).
 add_executable(xboom_linux_tests
   core/tests/test_main.cpp
   linux/tests/test_rfcomm.cpp)
@@ -90,7 +90,7 @@ set_tests_properties(py_prototype_unittest PROPERTIES
   ENVIRONMENT "PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/examples/prototype-python;PYTHONDONTWRITEBYTECODE=1")
 
 # examples/gtk-python: the GTK front end over the C ABI (84 tests). The profile selects the developer
-# surfaces (debug|release); XB_FFI_LIB points at the library built from src_linux_LgSpeakerControl.
+# surfaces (debug|release); XB_FFI_LIB points at the library built from linux/native.
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
   set(_xb_profile release)
 else()

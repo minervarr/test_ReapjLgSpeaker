@@ -14,17 +14,17 @@ import xboom_cli
 import xboom_devices as devices
 
 DEVICES_TEXT = """\
-Device 54:15:89:22:C5:D9 LG-PL7(D9)
+Device AA:BB:CC:DD:EE:01 LG-PL7(01)
 Device AA:BB:CC:DD:EE:FF WH-1000XM5
 Device 11:22:33:44:55:66 Office Printer
 """
 
-CONNECTED_TEXT = "Device 54:15:89:22:C5:D9 LG-PL7(D9)\n"
+CONNECTED_TEXT = "Device AA:BB:CC:DD:EE:01 LG-PL7(01)\n"
 
 LG_INFO = """\
-Device 54:15:89:22:C5:D9 (public)
-\tName: LG-PL7(D9)
-\tAlias: LG-PL7(D9)
+Device AA:BB:CC:DD:EE:01 (public)
+\tName: LG-PL7(01)
+\tAlias: LG-PL7(01)
 \tClass: 0x0024041c
 \tIcon: audio-card
 \tPaired: yes
@@ -71,11 +71,11 @@ class ParsingTests(unittest.TestCase):
     def test_devices(self) -> None:
         found = devices.parse_devices(DEVICES_TEXT)
         self.assertEqual(len(found), 3)
-        self.assertEqual(found[0], ("54:15:89:22:C5:D9", "LG-PL7(D9)"))
+        self.assertEqual(found[0], ("AA:BB:CC:DD:EE:01", "LG-PL7(01)"))
 
     def test_info(self) -> None:
         info = devices.parse_info(LG_INFO)
-        self.assertEqual(info["name"], "LG-PL7(D9)")
+        self.assertEqual(info["name"], "LG-PL7(01)")
         self.assertEqual(info["paired"], "yes")
         self.assertTrue(any(devices.SPP_UUID in uuid for uuid in info["uuids"]))
 
@@ -88,11 +88,11 @@ class ParsingTests(unittest.TestCase):
     def test_mac_normalisation(self) -> None:
         self.assertEqual(devices.normalise_mac("aa-bb-cc-dd-ee-ff"),
                          "AA:BB:CC:DD:EE:FF")
-        self.assertTrue(devices.is_mac("54:15:89:22:C5:D9"))
+        self.assertTrue(devices.is_mac("AA:BB:CC:DD:EE:01"))
         self.assertFalse(devices.is_mac("LG-PL7"))
 
     def test_device_tags(self) -> None:
-        device = make_device("LG-PL7(D9)", "54:15:89:22:C5:D9", LG_INFO)
+        device = make_device("LG-PL7(01)", "AA:BB:CC:DD:EE:01", LG_INFO)
         self.assertTrue(device.is_lg)
         self.assertTrue(device.has_spp)
         self.assertIn("connected", device.tags())
@@ -101,7 +101,7 @@ class ParsingTests(unittest.TestCase):
 
 class RankingTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.lg = make_device("LG-PL7(D9)", "54:15:89:22:C5:D9", LG_INFO)
+        self.lg = make_device("LG-PL7(01)", "AA:BB:CC:DD:EE:01", LG_INFO)
         self.headset = make_device("WH-1000XM5", "AA:BB:CC:DD:EE:FF", HEADSET_INFO)
         self.printer = make_device("Office Printer", "11:22:33:44:55:66", PRINTER_INFO)
 
@@ -133,7 +133,7 @@ class RankingTests(unittest.TestCase):
 
     def test_find_by_mac_name_and_substring(self) -> None:
         pool = [self.lg, self.headset]
-        self.assertEqual(devices.find(pool, "54:15:89:22:C5:D9"), [self.lg])
+        self.assertEqual(devices.find(pool, "AA:BB:CC:DD:EE:01"), [self.lg])
         self.assertEqual(devices.find(pool, "lg-pl7"), [self.lg])
         self.assertEqual(devices.find(pool, "pl7"), [self.lg])
         self.assertEqual(devices.find(pool, "nope"), [])
@@ -143,8 +143,8 @@ class CacheTests(unittest.TestCase):
     def test_remember_and_load(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             with mock.patch.dict(os.environ, {"XDG_STATE_HOME": tmp}):
-                devices.remember("54:15:89:22:C5:D9")
-                self.assertEqual(devices.load_last(), "54:15:89:22:C5:D9")
+                devices.remember("AA:BB:CC:DD:EE:01")
+                self.assertEqual(devices.load_last(), "AA:BB:CC:DD:EE:01")
 
     def test_no_cache(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -154,7 +154,7 @@ class CacheTests(unittest.TestCase):
 
 class ResolveTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.lg = make_device("LG-PL7(D9)", "54:15:89:22:C5:D9", LG_INFO)
+        self.lg = make_device("LG-PL7(01)", "AA:BB:CC:DD:EE:01", LG_INFO)
         self.headset = make_device("WH-1000XM5", "AA:BB:CC:DD:EE:FF", HEADSET_INFO)
         patcher = mock.patch("xboom_devices.load_last", return_value=None)
         patcher.start()
@@ -207,7 +207,7 @@ class ResolveTests(unittest.TestCase):
 class CliTests(unittest.TestCase):
     def test_devices_json(self) -> None:
         adapter = devices.Adapter("28:D0:EA:86:F3:CA", "arch", True)
-        lg = make_device("LG-PL7(D9)", "54:15:89:22:C5:D9", LG_INFO)
+        lg = make_device("LG-PL7(01)", "AA:BB:CC:DD:EE:01", LG_INFO)
         out = io.StringIO()
         with mock.patch("xboom_cli.xboom_devices.list_devices",
                         return_value=(adapter, [lg])), \

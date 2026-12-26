@@ -9,21 +9,21 @@
 namespace xboom::test {
 
 void type_tests() {
-  const auto address = BluetoothAddress::parse("54:15:89:22:C5:D9");
+  const auto address = BluetoothAddress::parse("AA:BB:CC:DD:EE:01");
   CHECK(address.has_value());
-  CHECK_EQ(address->to_string(), std::string("54:15:89:22:C5:D9"));
-  CHECK_EQ(address->bytes()[0], Byte{0x54});
-  CHECK_EQ(address->bytes()[5], Byte{0xD9});
+  CHECK_EQ(address->to_string(), std::string("AA:BB:CC:DD:EE:01"));
+  CHECK_EQ(address->bytes()[0], Byte{0xAA});
+  CHECK_EQ(address->bytes()[5], Byte{0x01});
 
-  const auto lower = BluetoothAddress::parse(" 54-15-89-22-c5-d9 ");
+  const auto lower = BluetoothAddress::parse(" AA-BB-CC-DD-EE-01 ");
   CHECK(lower.has_value());
   CHECK(*lower == *address);
 
   CHECK(!BluetoothAddress::parse("").has_value());
-  CHECK(!BluetoothAddress::parse("54:15:89:22:C5").has_value());
-  CHECK(!BluetoothAddress::parse("54:15:89:22:C5:DZ").has_value());
-  CHECK(!BluetoothAddress::parse("54:15:89:22:C5:D9:00").has_value());
-  CHECK(!BluetoothAddress::parse("54158922C5D9").has_value());
+  CHECK(!BluetoothAddress::parse("AA:BB:CC:DD:EE").has_value());
+  CHECK(!BluetoothAddress::parse("AA:BB:CC:DD:EE:0Z").has_value());
+  CHECK(!BluetoothAddress::parse("AA:BB:CC:DD:EE:01:00").has_value());
+  CHECK(!BluetoothAddress::parse("AABBCCDDEE01").has_value());
 
   std::vector<Byte> bytes = {1, 2, 3};
   ByteSpan span(bytes);

@@ -137,9 +137,9 @@ class AbiTests(unittest.TestCase):
     def test_address_parse(self):
         output = ctypes.create_string_buffer(32)
         self.assertEqual(
-            self.lib.xb_address_parse(b"54:15:89:22:c5:d9", output,
+            self.lib.xb_address_parse(b"AA:BB:CC:DD:EE:01", output,
                                       len(output)), 1)
-        self.assertEqual(output.value, b"54:15:89:22:C5:D9")
+        self.assertEqual(output.value, b"AA:BB:CC:DD:EE:01")
         self.assertEqual(
             self.lib.xb_address_parse(b"not-an-address", output,
                                       len(output)), 0)

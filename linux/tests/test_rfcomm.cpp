@@ -65,7 +65,7 @@ void rfcomm_tests() {
   using xboom::platform::linux_os::RfcommError;
   using xboom::platform::linux_os::RfcommErrorCode;
 
-  const auto address = BluetoothAddress::parse("54:15:89:22:C5:D9");
+  const auto address = BluetoothAddress::parse("AA:BB:CC:DD:EE:01");
   CHECK(address.has_value());
 
   ConnectOptions options;

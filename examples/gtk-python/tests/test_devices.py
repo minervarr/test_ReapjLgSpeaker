@@ -13,15 +13,15 @@ SHOW = """Controller 28:D0:EA:86:F3:CA (public)
 \tPowered: yes
 """
 
-DEVICES = """Device 54:15:89:22:C5:D9 LG-PL7(D9)
+DEVICES = """Device AA:BB:CC:DD:EE:01 LG-PL7(01)
 Device AA:BB:CC:DD:EE:FF Keyboard
 """
 
-CONNECTED = "Device 54:15:89:22:C5:D9 LG-PL7(D9)\n"
+CONNECTED = "Device AA:BB:CC:DD:EE:01 LG-PL7(01)\n"
 
-INFO_PL7 = """Device 54:15:89:22:C5:D9 (public)
-\tName: LG-PL7(D9)
-\tAlias: LG-PL7(D9)
+INFO_PL7 = """Device AA:BB:CC:DD:EE:01 (public)
+\tName: LG-PL7(01)
+\tAlias: LG-PL7(01)
 \tClass: 0x0024041c (2360348)
 \tIcon: audio-card
 \tPaired: yes
@@ -55,7 +55,7 @@ class FakeRunner:
         if args == ["devices", "Connected"]:
             return CONNECTED
         if args[:1] == ["info"]:
-            return {"54:15:89:22:C5:D9": INFO_PL7,
+            return {"AA:BB:CC:DD:EE:01": INFO_PL7,
                     "AA:BB:CC:DD:EE:FF": INFO_KEYBOARD}.get(args[1], "")
         if "--timeout" in args:
             return ""
@@ -65,7 +65,7 @@ class FakeRunner:
 class ParsingTests(unittest.TestCase):
     def test_parse_devices(self):
         self.assertEqual(devices.parse_devices(DEVICES), [
-            ("54:15:89:22:C5:D9", "LG-PL7(D9)"),
+            ("AA:BB:CC:DD:EE:01", "LG-PL7(01)"),
             ("AA:BB:CC:DD:EE:FF", "Keyboard"),
         ])
 
@@ -77,7 +77,7 @@ class ParsingTests(unittest.TestCase):
 
     def test_parse_info(self):
         info = devices.parse_info(INFO_PL7)
-        self.assertEqual(info["name"], "LG-PL7(D9)")
+        self.assertEqual(info["name"], "LG-PL7(01)")
         self.assertEqual(info["icon"], "audio-card")
         self.assertTrue(info["paired"])
         self.assertTrue(info["connected"])
@@ -85,16 +85,16 @@ class ParsingTests(unittest.TestCase):
                             for uuid in info["uuids"]))
 
     def test_normalise_mac(self):
-        self.assertEqual(devices.normalise_mac("54-15-89-22-c5-d9"),
-                         "54:15:89:22:C5:D9")
+        self.assertEqual(devices.normalise_mac("AA-BB-CC-DD-EE-01"),
+                         "AA:BB:CC:DD:EE:01")
         self.assertEqual(devices.normalise_mac("not a mac"), "")
 
 
 class SelectionTests(unittest.TestCase):
     def sample(self) -> list[devices.Device]:
         return [
-            devices.Device("54:15:89:22:C5:D9", "LG-PL7(D9)",
-                           "LG-PL7(D9)", paired=True, trusted=True,
+            devices.Device("AA:BB:CC:DD:EE:01", "LG-PL7(01)",
+                           "LG-PL7(01)", paired=True, trusted=True,
                            connected=True, has_spp=True, icon="audio-card"),
             devices.Device("AA:BB:CC:DD:EE:FF", "Keyboard", "Keyboard",
                            paired=True, trusted=True, icon="input-keyboard"),
@@ -112,10 +112,10 @@ class SelectionTests(unittest.TestCase):
 
     def test_rank_prefers_connected_spp_target(self):
         ranked = devices.rank(self.sample())
-        self.assertEqual(ranked[0].addr, "54:15:89:22:C5:D9")
+        self.assertEqual(ranked[0].addr, "AA:BB:CC:DD:EE:01")
 
     def test_recommended_prefers_last_address_in_top_tier(self):
-        first = devices.Device("54:15:89:22:C5:D9", "LG-PL7(D9)",
+        first = devices.Device("AA:BB:CC:DD:EE:01", "LG-PL7(01)",
                                paired=True, connected=True, has_spp=True,
                                icon="audio-card")
         second = devices.Device("11:22:33:44:55:66", "xboom-mini",
@@ -135,7 +135,7 @@ class SelectionTests(unittest.TestCase):
     def test_find_by_name(self):
         matches = devices.find(self.sample(), "pl7")
         self.assertEqual(len(matches), 1)
-        self.assertEqual(matches[0].addr, "54:15:89:22:C5:D9")
+        self.assertEqual(matches[0].addr, "AA:BB:CC:DD:EE:01")
 
 
 class BlueZTests(unittest.TestCase):
@@ -144,7 +144,7 @@ class BlueZTests(unittest.TestCase):
         adapter, found = devices.list_devices(runner=runner)
         self.assertEqual(adapter.addr, "28:D0:EA:86:F3:CA")
         by_addr = {device.addr: device for device in found}
-        pl7 = by_addr["54:15:89:22:C5:D9"]
+        pl7 = by_addr["AA:BB:CC:DD:EE:01"]
         self.assertTrue(pl7.connected)
         self.assertTrue(pl7.has_spp)
         self.assertTrue(pl7.paired)

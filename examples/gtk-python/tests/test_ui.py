@@ -109,12 +109,12 @@ class DebugUiTests(UiTestBase):
         from xboom_gtk import devices
 
         page = self.window.connection_page
-        page._config_address = "54:15:89:22:C5:D9"
+        page._config_address = "AA:BB:CC:DD:EE:01"
         page.address_row.set_text("")
         adapter = devices.Adapter("28:D0:EA:86:F3:CA", "arch", True)
         speakers = [
-            devices.Device("54:15:89:22:C5:D9", "LG-PL7(D9)",
-                           "LG-PL7(D9)", paired=True, trusted=True,
+            devices.Device("AA:BB:CC:DD:EE:01", "LG-PL7(01)",
+                           "LG-PL7(01)", paired=True, trusted=True,
                            connected=True, has_spp=True,
                            icon="audio-card"),
             devices.Device("AA:BB:CC:DD:EE:FF", "Keyboard", "Keyboard",
@@ -122,7 +122,7 @@ class DebugUiTests(UiTestBase):
         ]
         page._on_discovered(adapter, speakers, None)
         self.assertEqual(page.address_row.get_text(),
-                         "54:15:89:22:C5:D9")
+                         "AA:BB:CC:DD:EE:01")
         self.assertEqual(page.device_row.get_selected(), 0)
         self.assertEqual(page.device_row.get_model().get_n_items(), 1)
         self.assertIn("last used",

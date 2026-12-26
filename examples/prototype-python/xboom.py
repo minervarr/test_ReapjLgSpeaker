@@ -10,7 +10,7 @@ that affects the speaker is something you pick in the menu.
 Usage:
   ./xboom.py                                  # auto-select the speaker, open the menu
   ./xboom devices                             # list BlueZ devices, ranked
-  ./xboom.py --addr 54:15:89:22:C5:D9         # explicit MAC
+  ./xboom.py --addr AA:BB:CC:DD:EE:01         # explicit MAC
   ./xboom.py --dry-run                        # menu without a socket; frames are printed
   ./xboom.py monitor                          # connect, print frames, send no commands
   ./xboom.py --decode "41 54 07 16 03 00 0a 05 ee"

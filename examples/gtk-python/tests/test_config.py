@@ -19,10 +19,10 @@ class ConfigTests(unittest.TestCase):
     def test_round_trip(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "nested" / "config.ini"
-            config.save_last_address("54:15:89:22:C5:D9", path)
+            config.save_last_address("AA:BB:CC:DD:EE:01", path)
             self.assertTrue(path.exists())
             self.assertEqual(config.load_last_address(path),
-                             "54:15:89:22:C5:D9")
+                             "AA:BB:CC:DD:EE:01")
             config.save_last_address("AA:BB:CC:DD:EE:FF", path)
             self.assertEqual(config.load_last_address(path),
                              "AA:BB:CC:DD:EE:FF")
